@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="invoice"
+              pageWidth="595" pageHeight="842"
+              columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+
+    <!-- Styles -->
+    <style name="Title" fontName="Segoe UI" fontSize="18" isBold="true"/>
+    <style name="Label" fontName="Segoe UI" fontSize="11" isBold="true"/>
+    <style name="Text" fontName="Segoe UI" fontSize="11"/>
+    <style name="TableHead" fontName="Segoe UI" fontSize="11" isBold="true"
+           forecolor="#FFFFFF" backcolor="#1E293B" mode="Opaque"/>
+    <style name="TableCell" fontName="Segoe UI" fontSize="11"/>
+
+    <!-- Parameters -->
+    <parameter name="SALE_ID" class="java.lang.Integer"/>
+    <parameter name="SHOP_NAME" class="java.lang.String"/>
+    <parameter name="PRINT_DATE" class="java.util.Date"/>
+
+    <!-- Query -->
+    <queryString>
+        <![CDATA[
+        SELECT
+            s.sale_id,
+            s.sale_date,
+            s.payment_type,
+            s.total_amount,
+            s.discount,
+            s.net_amount,
+            c.name AS customer_name,
+            c.phone AS customer_phone,
+            p.brand,
+            p.model,
+            si.unit_price,
+            si.qty,
+            si.line_total
+        FROM sales s
+        JOIN customer c ON c.customer_id = s.customer_id
+        JOIN sales_item si ON si.sale_id = s.sale_id
+        JOIN product p ON p.product_id = si.product_id
+        WHERE s.sale_id = $P{SALE_ID}
+        ]]>
+    </queryString>
+
+    <!-- Fields -->
+    <field name="sale_id" class="java.lang.Integer"/>
+    <field name="sale_date" class="java.sql.Timestamp"/>
+    <field name="payment_type" class="java.lang.String"/>
+    <field name="total_amount" class="java.lang.Double"/>
+    <field name="discount" class="java.lang.Double"/>
+    <field name="net_amount" class="java.lang.Double"/>
+    <field name="customer_name" class="java.lang.String"/>
+    <field name="customer_phone" class="java.lang.String"/>
+    <field name="brand" class="java.lang.String"/>
+    <field name="model" class="java.lang.String"/>
+    <field name="unit_price" class="java.lang.Double"/>
+    <field name="qty" class="java.lang.Integer"/>
+    <field name="line_total" class="java.lang.Double"/>
+
+    <!-- Title -->
+    <title>
+        <band height="70">
+
+            <!--  Shop Name -->
+            <textField>
+                <reportElement x="0" y="0" width="555" height="28" style="Title"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$P{SHOP_NAME} + " - Invoice"]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="40" width="70" height="15" style="Label"/>
+                <textElement/>
+                <text><![CDATA[Invoice:]]></text>
+            </staticText>
+
+            <textField>
+                <reportElement x="75" y="40" width="140" height="15" style="Text"/>
+                <textElement/>
+                <textFieldExpression><![CDATA["INV-" + String.format("%05d", $F{sale_id})]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="320" y="40" width="40" height="15" style="Label"/>
+                <textElement/>
+                <text><![CDATA[Date:]]></text>
+            </staticText>
+
+            <!--  Realtime Date/Time -->
+            <textField pattern="yyyy-MM-dd HH:mm">
+                <reportElement x="365" y="40" width="190" height="15" style="Text"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$P{PRINT_DATE}]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </title>
+
+    <!-- Page Header -->
+    <pageHeader>
+        <band height="55">
+
+            <staticText>
+                <reportElement x="0" y="0" width="90" height="15" style="Label"/>
+                <textElement/>
+                <text><![CDATA[Customer:]]></text>
+            </staticText>
+
+            <textField>
+                <reportElement x="95" y="0" width="250" height="15" style="Text"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$F{customer_name}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="20" width="90" height="15" style="Label"/>
+                <textElement/>
+                <text><![CDATA[Phone:]]></text>
+            </staticText>
+
+            <textField>
+                <reportElement x="95" y="20" width="250" height="15" style="Text"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$F{customer_phone}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="360" y="0" width="80" height="15" style="Label"/>
+                <textElement/>
+                <text><![CDATA[Payment:]]></text>
+            </staticText>
+
+            <textField>
+                <reportElement x="445" y="0" width="110" height="15" style="Text"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$F{payment_type}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement x="0" y="40" width="555" height="15" backcolor="#1E293B" mode="Opaque"/>
+            </rectangle>
+
+            <staticText>
+                <reportElement x="0" y="40" width="240" height="15" style="TableHead"/>
+                <textElement/>
+                <text><![CDATA[Product]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="240" y="40" width="90" height="15" style="TableHead"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Unit Price]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="330" y="40" width="60" height="15" style="TableHead"/>
+                <textElement textAlignment="Center"/>
+                <text><![CDATA[Qty]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="390" y="40" width="165" height="15" style="TableHead"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Line Total]]></text>
+            </staticText>
+
+        </band>
+    </pageHeader>
+
+    <!-- Detail -->
+    <detail>
+        <band height="18">
+
+            <textField>
+                <reportElement x="0" y="0" width="240" height="18" style="TableCell"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$F{brand} + " " + $F{model}]]></textFieldExpression>
+            </textField>
+
+            <textField pattern="#,##0.00">
+                <reportElement x="240" y="0" width="90" height="18" style="TableCell"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
+            </textField>
+
+            <textField>
+                <reportElement x="330" y="0" width="60" height="18" style="TableCell"/>
+                <textElement textAlignment="Center"/>
+                <textFieldExpression><![CDATA[$F{qty}]]></textFieldExpression>
+            </textField>
+
+            <textField pattern="#,##0.00">
+                <reportElement x="390" y="0" width="165" height="18" style="TableCell"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{line_total}]]></textFieldExpression>
+            </textField>
+
+        </band>
+    </detail>
+
+    <!-- Summary -->
+    <summary>
+        <band height="90">
+
+            <line>
+                <reportElement x="0" y="0" width="555" height="1" forecolor="#CBD5E1"/>
+            </line>
+
+            <staticText>
+                <reportElement x="340" y="15" width="90" height="15" style="Label"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Total:]]></text>
+            </staticText>
+
+            <textField pattern="#,##0.00">
+                <reportElement x="435" y="15" width="120" height="15" style="Text"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{total_amount}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="340" y="35" width="90" height="15" style="Label"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Discount:]]></text>
+            </staticText>
+
+            <textField pattern="#,##0.00">
+                <reportElement x="435" y="35" width="120" height="15" style="Text"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{discount}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="340" y="55" width="90" height="15" style="Label"/>
+                <textElement textAlignment="Right"/>
+                <text><![CDATA[Net:]]></text>
+            </staticText>
+
+            <textField pattern="#,##0.00">
+                <reportElement x="435" y="55" width="120" height="15" style="Label"/>
+                <textElement textAlignment="Right"/>
+                <textFieldExpression><![CDATA[$F{net_amount}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="70" width="555" height="15" style="Text"/>
+                <textElement textAlignment="Center"/>
+                <text><![CDATA[Thank you!]]></text>
+            </staticText>
+
+        </band>
+    </summary>
+
+</jasperReport>
